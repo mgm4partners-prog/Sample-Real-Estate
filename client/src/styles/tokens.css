@@ -1,0 +1,227 @@
+/* ==========================================================================
+   EstateHub design tokens
+   Light is the default; dark applies via [data-theme="dark"] (set by ThemeContext
+   and the pre-paint script in index.html) or, before JS runs / when no attribute
+   is present, via prefers-color-scheme.
+   ========================================================================== */
+
+:root {
+  /* ---- Brand palette (raw; use the semantic tokens below in components) ---- */
+  --blue-50: #eff6ff;
+  --blue-100: #dbeafe;
+  --blue-200: #bfdbfe;
+  --blue-400: #60a5fa;
+  --blue-500: #3b82f6;
+  --blue-600: #2563eb;
+  --blue-700: #1d4ed8;
+  --blue-800: #1e40af;
+  --slate-0: #ffffff;
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --slate-850: #172033;
+  --slate-900: #0f172a;
+  --slate-950: #0b1120;
+
+  /* ---- Semantic colors: light ---- */
+  --color-bg: var(--slate-50);
+  --color-surface: var(--slate-0);
+  --color-surface-2: var(--slate-100);
+  --color-surface-hover: #f3f6fa;
+  --color-border: var(--slate-200);
+  --color-border-strong: var(--slate-300);
+  --color-text: var(--slate-900);
+  --color-text-muted: var(--slate-600);
+  --color-text-subtle: var(--slate-500);
+  /* Alias used by older snippets */
+  --color-muted: var(--color-text-muted);
+
+  --color-primary: var(--blue-700);
+  --color-primary-hover: var(--blue-800);
+  --color-primary-soft: var(--blue-50);
+  --color-primary-contrast: #ffffff;
+  --color-accent: #f59e0b;
+
+  --color-success: #15803d;
+  --color-success-soft: #dcfce7;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fee2e2;
+  --color-info: #0369a1;
+  --color-info-soft: #e0f2fe;
+
+  --color-overlay: rgb(15 23 42 / 0.55);
+  --color-focus: rgb(37 99 235 / 0.45);
+  --color-skeleton: var(--slate-200);
+  --color-skeleton-shine: var(--slate-100);
+
+  /* ---- Spacing (4px grid) ---- */
+  --space-0: 0;
+  --space-px: 1px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-14: 3.5rem;
+  --space-16: 4rem;
+
+  /* ---- Radius ---- */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+  --radius: var(--radius-md);
+
+  /* ---- Shadows ---- */
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-md: 0 2px 4px rgb(15 23 42 / 0.06), 0 4px 12px rgb(15 23 42 / 0.06);
+  --shadow-lg: 0 4px 8px rgb(15 23 42 / 0.06), 0 12px 28px rgb(15 23 42 / 0.1);
+  --shadow-xl: 0 8px 16px rgb(15 23 42 / 0.08), 0 24px 48px rgb(15 23 42 / 0.16);
+  --shadow: var(--shadow-md);
+  --shadow-focus: 0 0 0 3px var(--color-focus);
+
+  /* ---- Typography ---- */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --leading-tight: 1.25;
+  --leading-normal: 1.55;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ---- Layout ---- */
+  --container-max: 1200px;
+  --container-pad: var(--space-4);
+  --header-height: 64px;
+
+  /* ---- Motion ---- */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --transition-fast: 120ms var(--ease);
+  --transition: 200ms var(--ease);
+  --transition-slow: 320ms var(--ease);
+
+  /* ---- Layers ---- */
+  --z-base: 1;
+  --z-dropdown: 40;
+  --z-sticky: 50;
+  --z-drawer: 70;
+  --z-modal: 80;
+  --z-toast: 90;
+  --z-tooltip: 100;
+
+  color-scheme: light;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --container-pad: var(--space-6);
+  }
+}
+
+/* ---- Dark theme (explicit) ---- */
+:root[data-theme='dark'] {
+  --color-bg: var(--slate-950);
+  --color-surface: var(--slate-900);
+  --color-surface-2: var(--slate-850);
+  --color-surface-hover: var(--slate-800);
+  --color-border: #233047;
+  --color-border-strong: var(--slate-700);
+  --color-text: #e5e9f0;
+  --color-text-muted: var(--slate-400);
+  --color-text-subtle: #7a8aa3;
+
+  --color-primary: var(--blue-500);
+  --color-primary-hover: var(--blue-400);
+  --color-primary-soft: rgb(59 130 246 / 0.16);
+  --color-primary-contrast: #ffffff;
+  --color-accent: #fbbf24;
+
+  --color-success: #4ade80;
+  --color-success-soft: rgb(34 197 94 / 0.16);
+  --color-warning: #fbbf24;
+  --color-warning-soft: rgb(245 158 11 / 0.16);
+  --color-danger: #f87171;
+  --color-danger-soft: rgb(239 68 68 / 0.16);
+  --color-info: #38bdf8;
+  --color-info-soft: rgb(14 165 233 / 0.16);
+
+  --color-overlay: rgb(2 6 23 / 0.7);
+  --color-focus: rgb(96 165 250 / 0.5);
+  --color-skeleton: var(--slate-800);
+  --color-skeleton-shine: var(--slate-700);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 2px 4px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 4px 8px rgb(0 0 0 / 0.3), 0 12px 28px rgb(0 0 0 / 0.45);
+  --shadow-xl: 0 8px 16px rgb(0 0 0 / 0.35), 0 24px 48px rgb(0 0 0 / 0.55);
+
+  color-scheme: dark;
+}
+
+/* ---- Dark theme (system, when no explicit attribute has been applied yet) ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --color-bg: var(--slate-950);
+    --color-surface: var(--slate-900);
+    --color-surface-2: var(--slate-850);
+    --color-surface-hover: var(--slate-800);
+    --color-border: #233047;
+    --color-border-strong: var(--slate-700);
+    --color-text: #e5e9f0;
+    --color-text-muted: var(--slate-400);
+    --color-text-subtle: #7a8aa3;
+    --color-primary: var(--blue-500);
+    --color-primary-hover: var(--blue-400);
+    --color-primary-soft: rgb(59 130 246 / 0.16);
+    --color-accent: #fbbf24;
+    --color-success: #4ade80;
+    --color-success-soft: rgb(34 197 94 / 0.16);
+    --color-warning: #fbbf24;
+    --color-warning-soft: rgb(245 158 11 / 0.16);
+    --color-danger: #f87171;
+    --color-danger-soft: rgb(239 68 68 / 0.16);
+    --color-info: #38bdf8;
+    --color-info-soft: rgb(14 165 233 / 0.16);
+    --color-overlay: rgb(2 6 23 / 0.7);
+    --color-focus: rgb(96 165 250 / 0.5);
+    --color-skeleton: var(--slate-800);
+    --color-skeleton-shine: var(--slate-700);
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 2px 4px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.3);
+    --shadow-lg: 0 4px 8px rgb(0 0 0 / 0.3), 0 12px 28px rgb(0 0 0 / 0.45);
+    --shadow-xl: 0 8px 16px rgb(0 0 0 / 0.35), 0 24px 48px rgb(0 0 0 / 0.55);
+    color-scheme: dark;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms linear;
+    --transition: 0ms linear;
+    --transition-slow: 0ms linear;
+  }
+}
