@@ -1,0 +1,366 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  buyer
+  agent
+  admin
+}
+
+enum PropertyType {
+  house
+  apartment
+  condo
+  townhouse
+  land
+  commercial
+}
+
+enum ListingType {
+  sale
+  rent
+}
+
+enum ListingStatus {
+  draft
+  active
+  pending
+  sold
+  rented
+  archived
+}
+
+enum InquiryStatus {
+  new
+  contacted
+  closed
+}
+
+enum AppointmentStatus {
+  requested
+  confirmed
+  cancelled
+  completed
+}
+
+enum NotificationType {
+  inquiry
+  appointment
+  message
+  price_drop
+  saved_search
+  system
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  role         UserRole  @default(buyer)
+  phone        String?
+  avatarUrl    String?
+  bio          String?
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  agentProfile        AgentProfile?
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  favorites           Favorite[]
+  savedSearches       SavedSearch[]
+  inquiries           Inquiry[]
+  buyerAppointments   Appointment[]             @relation("BuyerAppointments")
+  conversations       ConversationParticipant[]
+  messages            Message[]
+  reviews             Review[]
+  notifications       Notification[]
+  propertyViews       PropertyView[]
+
+  @@index([role])
+  @@index([createdAt])
+}
+
+model RefreshToken {
+  id           String    @id @default(cuid())
+  userId       String
+  tokenHash    String    @unique
+  familyId     String
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?
+  userAgent    String?
+  ip           String?
+  createdAt    DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AgentProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  agencyName      String   @default("")
+  licenseNumber   String   @default("")
+  yearsExperience Int      @default(0)
+  specialties     String[] @default([])
+  serviceAreas    String[] @default([])
+  rating          Float    @default(0)
+  reviewCount     Int      @default(0)
+  verified        Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  properties   Property[]
+  appointments Appointment[]
+  reviews      Review[]
+
+  @@index([verified])
+  @@index([rating])
+}
+
+model Property {
+  id            String        @id @default(cuid())
+  slug          String        @unique
+  title         String
+  description   String
+  propertyType  PropertyType
+  listingType   ListingType
+  status        ListingStatus @default(draft)
+  price         Int
+  bedrooms      Int           @default(0)
+  bathrooms     Float         @default(0)
+  areaSqft      Int
+  lotSizeSqft   Int?
+  yearBuilt     Int?
+  parkingSpaces Int           @default(0)
+  amenities     String[]      @default([])
+  street        String
+  city          String
+  state         String
+  zip           String
+  country       String        @default("US")
+  lat           Float
+  lng           Float
+  agentId       String
+  featured      Boolean       @default(false)
+  viewCount     Int           @default(0)
+  favoriteCount Int           @default(0)
+  publishedAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  agent         AgentProfile    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  images        PropertyImage[]
+  favorites     Favorite[]
+  inquiries     Inquiry[]
+  appointments  Appointment[]
+  conversations Conversation[]
+  views         PropertyView[]
+
+  @@index([status, listingType])
+  @@index([city, state])
+  @@index([propertyType])
+  @@index([price])
+  @@index([agentId, status])
+  @@index([featured, status])
+  @@index([lat, lng])
+  @@index([createdAt])
+  @@index([viewCount])
+}
+
+model PropertyImage {
+  id         String   @id @default(cuid())
+  propertyId String
+  url        String
+  caption    String?
+  order      Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId, order])
+}
+
+model Favorite {
+  id         String   @id @default(cuid())
+  userId     String
+  propertyId String
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, propertyId])
+  @@index([propertyId])
+}
+
+model SavedSearch {
+  id            String    @id @default(cuid())
+  userId        String
+  name          String
+  params        Json
+  alertsEnabled Boolean   @default(true)
+  lastAlertedAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([alertsEnabled])
+}
+
+model Inquiry {
+  id         String        @id @default(cuid())
+  propertyId String
+  userId     String?
+  name       String
+  email      String
+  phone      String?
+  message    String
+  status     InquiryStatus @default(new)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  user     User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([propertyId, status])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model Appointment {
+  id              String            @id @default(cuid())
+  propertyId      String
+  buyerId         String
+  agentId         String
+  scheduledAt     DateTime
+  durationMinutes Int               @default(30)
+  status          AppointmentStatus @default(requested)
+  notes           String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  property Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  buyer    User         @relation("BuyerAppointments", fields: [buyerId], references: [id], onDelete: Cascade)
+  agent    AgentProfile @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@index([agentId, scheduledAt])
+  @@index([buyerId, scheduledAt])
+  @@index([propertyId])
+  @@index([status])
+}
+
+model Conversation {
+  id         String   @id @default(cuid())
+  propertyId String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  property     Property?                 @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  participants ConversationParticipant[]
+  messages     Message[]
+
+  @@index([updatedAt])
+  @@index([propertyId])
+}
+
+model ConversationParticipant {
+  id             String    @id @default(cuid())
+  conversationId String
+  userId         String
+  lastReadAt     DateTime?
+  joinedAt       DateTime  @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id             String    @id @default(cuid())
+  conversationId String
+  senderId       String
+  body           String
+  readAt         DateTime?
+  createdAt      DateTime  @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  agentId   String
+  authorId  String
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  agent  AgentProfile @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  author User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@unique([agentId, authorId])
+  @@index([agentId, createdAt])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  link      String?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read, createdAt])
+}
+
+model PropertyView {
+  id         String   @id @default(cuid())
+  propertyId String
+  userId     String?
+  ipHash     String?
+  viewedAt   DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  user     User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([propertyId, viewedAt])
+  @@index([viewedAt])
+}
